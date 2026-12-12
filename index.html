@@ -1,197 +1,60 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyberGuard AI</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secure Login Portal</title>
 <style>
-:root{color-scheme:dark;--bg:#07101f;--l:#1e3050;--t:#e8f0fc;--m:#8b9dbb;--c:#22d3ee;--v:#a78bfa;--Low:#34d399;--Medium:#fbbf24;--High:#fb923c;--Critical:#f87171}
-*{box-sizing:border-box;margin:0}body{background:radial-gradient(900px 400px at 80% -10%,#16305c,transparent),var(--bg);color:var(--t);font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
-nav{width:220px;padding:24px 14px;border-right:1px solid var(--l);display:flex;flex-direction:column;gap:4px;flex:none}.logo{font-size:19px;font-weight:700;margin:0 8px}.logo i{color:var(--c);font-style:normal}nav small{color:var(--m);margin:0 8px 18px}
-button,input,select,textarea{font:inherit;color:inherit;background:#0e1a30;border:1px solid var(--l);border-radius:8px;padding:8px 12px}button{cursor:pointer}button:hover,.click:hover{border-color:var(--c)}:focus-visible{outline:2px solid var(--c)}
-nav button{text-align:left;background:none;border-color:transparent}nav button.on{background:#17305a;border-color:#2b5190}.go{background:linear-gradient(100deg,#3b82f6,#7c5cf0);border:0;font-weight:600}
-main{flex:1;padding:28px;min-width:0;max-width:1300px}h1{font-size:26px}h2{font-size:15px;margin-bottom:12px}.sub{color:var(--m)}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.grid{display:grid;gap:16px;margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
-.card{background:#0e1a30d9;border:1px solid var(--l);border-radius:14px;padding:18px;min-width:0}.num{font-size:30px;font-weight:700;display:block}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--l)}th{color:var(--m);font-weight:500}.click{cursor:pointer}tr.click:hover{background:#142543}
-.tag{border:1px solid;border-radius:20px;padding:1px 9px;font-size:12px}svg{max-width:100%}
-.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:16px;border-color:#4c3d8f;background:linear-gradient(120deg,#1b1745,#0e1a30 60%)}.hero>div{flex:1;min-width:230px}
-.bar{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--v),var(--c));margin-bottom:12px}li{margin:0 0 6px 18px}.ev{border-left:2px solid var(--v);padding:0 0 14px 14px}
-#toast{position:fixed;right:20px;bottom:20px;background:#12352f;border:1px solid var(--Low);padding:12px 18px;border-radius:10px;display:none}
-@media(max-width:760px){body{display:block}nav{width:auto;flex-direction:row;overflow-x:auto;padding:10px;white-space:nowrap}nav small{display:none}main{padding:16px}}
-</style></head><body><nav id="nav"></nav><main id="main"></main><div id="toast" role="status"></div>
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1220;color:#e5e7eb}
+  .card{width:90%;max-width:360px;background:#111a2e;padding:28px;border-radius:14px;border:1px solid #1f2a44}
+  h2{margin:0 0 4px}
+  .sub{margin:0 0 16px;color:#94a3b8;font-size:14px}
+  input,button{width:100%;padding:12px;margin-top:12px;border-radius:8px;border:1px solid #2a3858;background:#0b1220;color:#fff;font-size:15px}
+  button{background:#2563eb;border:0;cursor:pointer;font-weight:600}
+  #msg{margin-top:14px;font-size:14px;min-height:20px}
+  .err{color:#f87171}.ok{color:#4ade80}
+  .foot{margin-top:16px;font-size:12px;color:#64748b;text-align:center}
+  .foot a{color:#60a5fa}
+</style>
+</head>
+<body>
+<form class="card" id="loginForm">
+  <h2>🔒 Secure Login Portal</h2>
+  <p class="sub">Authorized users only</p>
+  <input type="text" id="username" placeholder="Username" autocomplete="off" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button type="submit">Login</button>
+  <div id="msg"></div>
+  <div class="foot">Protected by <a id="masterLink" target="_blank">CyberGuard AI</a></div>
+</form>
+
 <script>
-// ===== DATABASE (browser storage) =====
-const KEY="cyberguard";
-let db={base:Date.now(),status:{},notes:[]};
-try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
-persist();
+  // ===== SETTINGS =====
+  var MASTER_URL = 'https://manyakantharaj100-arch.github.io/CyberGuard_AI/';
+  var DB = 'PASTE_YOUR_FIREBASE_URL_HERE';   // e.g. https://yourproject-default-rtdb.firebaseio.com (no / at the end)
+  var USERS = { admin: 'Secure@123' };       // demo credentials
+  // ====================
 
-// ===== DEMO DATA =====
-const events=[];
-function add(ago,user,type,outcome,ip,detail,m={}){events.push({ts:db.base-ago*1000,user,type,outcome,ip,detail,m})}
-const users=["neha","karan","meera","dev","sana","john","isha","amit"],kinds=["Login","API request","File view","Logout"];
-for(let i=0;i<600;i++){const k=kinds[(i*7+(i>>3))%4];add((i*1447)%86400,users[i%8],k,i%97?"Success":"Failed","10.0."+(1+i%4)+"."+(2+i%240),"Routine "+k.toLowerCase())}
-for(let i=0;i<23;i++)add(3600-i*9,"priya","Login","Failed","203.0.113.45","Wrong password",{newIp:1});
-add(3380,"priya","Login","Success","203.0.113.45","Sign-in after repeated failures");
-for(let i=0;i<6;i++)add(30000-i*20,"vikram","Login","Failed","198.51.100.7","Wrong password",{newIp:1});
-for(let i=0;i<4;i++)add(10800-i*120,"rahul","Data export","Success","10.0.2.18","Exported 12,000 customer records",{records:12000,usual:400,sensitive:1});
-add(50000,"anita","Data export","Success","10.0.3.9","Exported 1,900 payroll records",{records:1900,usual:600,sensitive:1,late:1});
-add(7200,"arjun","Permission change","Success","10.0.1.77","Role changed: viewer to admin",{admin:1,self:1});
-events.sort((a,b)=>b.ts-a.ts);
+  document.getElementById('masterLink').href = MASTER_URL;
 
-// ===== BACKEND LOGIC (rule-based detection) =====
-const INFO={
-login:["Repeated failed login attempts","Many failed sign-ins in a short period differ from normal behaviour.",["Forgotten or recently changed password","A device using an old password"],["Verify the activity with the account owner","Require multi-factor authentication","Temporarily rate-limit the source IP","Revoke sessions the owner does not recognise"]],
-data:["Unusual volume of data access","The number of records exported is well above this account's usual level.",["Approved audit or month-end report","Planned data migration"],["Confirm the business reason with the data owner","Pause further bulk exports pending review","Check where the exported file was sent","Preserve access logs"]],
-perm:["Unexpected permission change","Privileges were raised without a recorded approval.",["Emergency access granted verbally","Ticket not yet linked to the change"],["Ask an administrator to verify the change","Restore the previous role if unapproved","Review actions taken with the new role","Require two-person approval for admin roles"]]};
-function analyse(){
-const found=[],all=[...events].reverse();
-const push=(kind,user,f,ev)=>found.push({kind,user,f,ev,score:Math.min(100,f.reduce((s,x)=>s+x[1],0))});
-for(const u of new Set(all.map(e=>e.user))){
-const mine=all.filter(e=>e.user===u),fail=mine.filter(e=>e.type==="Login"&&e.outcome==="Failed");
-if(fail.length>=5){const last=fail[fail.length-1],f=[[fail.length+" failed logins",Math.min(fail.length*2,45)]];
-if(last.m.newIp)f.push(["Unfamiliar IP address",20]);
-const hit=mine.filter(e=>e.type==="Login"&&e.outcome==="Success"&&e.ts>last.ts&&e.ip===last.ip);
-if(hit.length)f.push(["Success following failures",25]);
-push("login",u,f,[...fail,...hit].slice(-8))}
-const ex=mine.filter(e=>e.type==="Data export");
-if(ex.length){const total=ex.reduce((s,e)=>s+e.m.records,0),r=total/ex[0].m.usual;
-if(r>=3){const f=[[total.toLocaleString("en-US")+" records, "+Math.round(r)+"x usual volume",Math.min(Math.floor(r*3),50)]];
-if(ex[0].m.late)f.push(["Outside usual working hours",20]);
-if(ex[0].m.sensitive)f.push(["Sensitive dataset",15]);push("data",u,f,ex)}}
-mine.filter(e=>e.m.admin).forEach(e=>push("perm",u,[["Admin privilege granted",40],["No approval ticket",25],...(e.m.self?[["Changed by the same account",15]]:[])],[e]))}
-return found.sort((a,b)=>b.score-a.score).map((x,i)=>{const [title,why,benign,actions]=INFO[x.kind],id="CG-00"+(i+1);
-return{...x,id,title,why,benign,actions,severity:x.score>=85?"Critical":x.score>=65?"High":x.score>=40?"Medium":"Low",
-what:`Account '${x.user}' triggered the '${title}' rule, based on ${x.ev.length} supporting event(s).`,status:db.status[id]||"Open"}})}
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var user = document.getElementById('username').value.trim().toLowerCase();
+    var pass = document.getElementById('password').value;
+    var msg  = document.getElementById('msg');
+    var ok = (USERS[user] !== undefined && USERS[user] === pass);
 
-// ===== FRONT END =====
-const views=["Overview","Security Alerts","Activity Logs","AI Analysis","Incident Response"];
-let alerts=analyse(),view="Overview",sel="CG-001",find="",sev="All",tour=-1;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const time=t=>new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
-const tag=s=>`<span class="tag" style="color:var(--${s})">${s}</span>`;
-const card=(h,b)=>`<div class="card"><h2>${h}</h2>${b}</div>`;
-const items=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
-const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.join("")||`<tr><td colspan="${h.length}">No matches. Clear the search or filter.</td></tr>`}</table></div>`;
-function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t.x);t.x=setTimeout(()=>t.style.display="none",2500)}
-function go(v){view=v;tour=-1;find="";render();scrollTo(0,0)}
-function open_(id){sel=id;view="AI Analysis";tour=-1;render();scrollTo(0,0)}
-function demo(i){open_(alerts.find(a=>a.kind===["login","data","perm"][i]).id);tour=i;render()}
-const rows=list=>table(["Alert","Account","Severity","Risk","Detection reason"],list.map(a=>`<tr class="click" tabindex="0" onclick="open_('${a.id}')" onkeydown="if(event.key==='Enter')open_('${a.id}')"><td>${a.id} · ${a.title}</td><td>${a.user}</td><td>${tag(a.severity)}</td><td>${a.score}</td><td>${a.f.map(f=>f[0]).join("; ")}</td></tr>`));
-const logs=list=>table(["Time","User","Event type","Outcome","IP","Detail"],list.map(e=>`<tr><td>${time(e.ts)}</td><td>${e.user}</td><td>${e.type}</td><td style="color:var(--${e.outcome==="Failed"?"Critical":"Low"})">${e.outcome}</td><td>${e.ip}</td><td>${e.detail}</td></tr>`));
-function ring(a){return `<svg width="110" viewBox="0 0 42 42" role="img" aria-label="Risk ${a.score} of 100"><circle cx="21" cy="21" r="18" fill="none" stroke="#1e3050" stroke-width="4"/><circle cx="21" cy="21" r="18" fill="none" stroke="var(--${a.severity})" stroke-width="4" pathLength="100" stroke-dasharray="${a.score} 100" transform="rotate(-90 21 21)"/><text x="21" y="25" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${a.score}</text></svg>`}
-function trend(){const n=Array(12).fill(0);events.forEach(e=>n[11-Math.min(11,Math.floor((db.base-e.ts)/72e5))]++);const max=Math.max(...n);
-return `<svg viewBox="0 0 505 160" role="img" aria-label="Events over 24 hours"><polyline fill="none" stroke="#22d3ee" stroke-width="3" points="${n.map((v,i)=>i*45+5+","+(150-v/max*140)).join(" ")}"/></svg><p class="sub">Events per 2 hours, last 24 hours of demo data</p>`}
-function dist(){return ["Critical","High","Medium","Low"].map(s=>{const c=alerts.filter(a=>a.severity===s).length;return `<p>${tag(s)} ${c}</p><div class="bar" style="width:${c/alerts.length*100}%;background:var(--${s})"></div>`}).join("")}
-const pages={
-"Overview":()=>{const top=alerts[0],s=[["Events analysed",events.length,"Activity Logs"],["Suspicious activities",alerts.length,"Security Alerts"],["High-risk alerts",alerts.filter(a=>a.score>=65).length,"Security Alerts"],["Open incidents",alerts.filter(a=>a.status!=="Resolved").length,"Incident Response"]];
-return `<div class="card hero">${ring(top)}<div><h2>Priority incident: ${top.title}</h2><p class="sub">Account ${top.user} · ${top.status}. ${top.why}</p></div><button class="go" onclick="open_('${top.id}')">Investigate alert</button></div>
-<div class="grid">${s.map(x=>`<button class="card" onclick="go('${x[2]}')"><span class="num">${x[1]}</span>${x[0]}</button>`).join("")}</div>
-<div class="grid two">${card("Threat activity trend",trend())}${card("Risk distribution",dist())}</div>${card("Recent security events",logs(events.slice(0,6)))}`},
-"Security Alerts":()=>`<div class="top"><input placeholder="Search alerts or accounts" oninput="find=this.value;list()"><select aria-label="Severity" onchange="sev=this.value;list()">${["All","Critical","High","Medium","Low"].map(s=>`<option ${s===sev?"selected":""}>${s}</option>`).join("")}</select></div><div class="card" id="list"></div>`,
-"Activity Logs":()=>`<div class="top"><input placeholder="Search user, type or outcome" oninput="find=this.value;list()"></div><div class="card" id="list"></div>`,
-"AI Analysis":()=>{const a=alerts.find(x=>x.id===sel);
-return `<div class="top"><div>${["Failed logins","Data access","Permission change"].map((n,i)=>`<button class="${tour===i?"go":""}" onclick="demo(${i})">${n}</button> `).join("")}</div>${tour>=0?`<button class="go" onclick="demo(${(tour+1)%3})">Next scenario (${tour+1} of 3)</button>`:""}</div>
-<div class="card hero">${ring(a)}<div><h2>${a.id}: ${a.title}</h2><p>${tag(a.severity)} Account <b>${a.user}</b></p></div><button onclick="go('Incident Response')">Manage incident</button></div>
-<div class="grid two">${card("What happened?",`<p>${a.what}</p><h2 style="margin-top:16px">Why was it flagged?</h2><p>${a.why}</p>`)}
-${card("How the risk score adds up",a.f.map(f=>`<p>${f[0]} <b>+${f[1]}</b></p><div class="bar" style="width:${f[1]*2}%"></div>`).join(""))}
-${card("Supporting evidence",a.ev.map(e=>`<div class="ev"><b>${e.detail}</b><br><span class="sub">${time(e.ts)} · ${e.type} · ${e.outcome} · ${e.ip}</span></div>`).join(""))}
-${card("Recommended protective actions",`${items(a.actions)}<h2 style="margin-top:16px">Possible legitimate explanations</h2>${items(a.benign)}<p style="color:var(--Medium)">An anomaly does not prove an attack. An analyst must verify it.</p>`)}</div>`},
-"Incident Response":()=>{const a=alerts.find(x=>x.id===sel);
-return `<div class="top"><select aria-label="Incident" onchange="sel=this.value;render()">${alerts.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${x.id} · ${x.title} (${x.user})</option>`).join("")}</select><select aria-label="Status" onchange="setStatus(this.value)">${["Open","Investigating","Contained","Resolved"].map(s=>`<option ${s===a.status?"selected":""}>${s}</option>`).join("")}</select></div>
-<div class="grid two">${card("Incident timeline",`<div class="ev">${time(a.ev[0].ts)} · First evidence recorded</div><div class="ev">${time(a.ev[a.ev.length-1].ts)} · Latest evidence</div>`+db.notes.filter(n=>n.id===sel).map(n=>`<div class="ev">${time(n.ts)} · ${esc(n.text)}</div>`).join(""))}
-${card("Investigation notes",`<textarea id="note" rows="4" maxlength="500" style="width:100%" placeholder="What did you verify?"></textarea><button class="go" onclick="addNote()">Save note</button>`)}
-${card("Response recommendations",items(a.actions)+`<p class="sub">Carry these out only with authorization. This demo does not change any real system.</p>`)}</div>`}};
-function record(text,msg){db.notes.push({id:sel,ts:Date.now(),text});const ok=persist();render();toast(ok?msg:"Kept for this session only")}
-function setStatus(s){db.status[sel]=s;alerts=analyse();record("Status changed to "+s,"Status updated to "+s)}
-function addNote(){const t=$("#note").value.trim();t?record(t,"Note saved"):toast("Write a note first")}
-function list(){const el=$("#list");if(!el)return;const has=t=>t.toLowerCase().includes(find.toLowerCase());
-el.innerHTML=view==="Security Alerts"?rows(alerts.filter(a=>(sev==="All"||a.severity===sev)&&has(a.id+a.title+a.user))):logs(events.filter(e=>has([e.user,e.type,e.outcome,e.detail].join(" "))).slice(0,100))}
-function render(){$("#nav").innerHTML=`<div class="logo">🛡 CyberGuard <i>AI</i></div><small>Detect. Explain. Respond.</small>`+views.map(v=>`<button class="${v===view?"on":""}" onclick="go('${v}')">${v}</button>`).join("")+`<button class="go" onclick="demo(0)">▶ Judge demo</button>`;
-$("#main").innerHTML=`<div class="top"><div><h1>${view}</h1><p class="sub">Explainable application-level threat detection and response</p></div><div><span class="tag" style="color:var(--Low)">● Demo monitoring</span> <span class="tag" style="color:var(--Medium)">Synthetic data</span></div></div>`+pages[view]();list()}
-render();
-</script></body></html>
-<script>
-const btn=document.createElement("button"),box=document.createElement("div");
-btn.textContent="🔴 Live Attack";btn.className="go";
-btn.style.cssText="position:fixed;left:16px;bottom:16px;z-index:20";
-box.style.cssText="position:fixed;right:16px;top:16px;background:#3b0d14;border:2px solid #f87171;border-radius:12px;padding:16px;display:none;z-index:30";
-document.body.append(btn,box);
-btn.onclick=()=>{
-const user="target"+Date.now()%1000;let i=0;btn.disabled=true;
-const timer=setInterval(()=>{
-const ok=++i===16;db.base=Date.now();
-events.unshift({ts:db.base,user,type:"Login",outcome:ok?"Success":"Failed",ip:"203.0.113.99",detail:ok?"SIMULATED sign-in":"SIMULATED wrong password",m:{newIp:1}});
-alerts=analyse();const a=alerts.find(x=>x.user===user);
-box.style.display="block";
-box.innerHTML=a?`<b>🚨 ${a.severity} alert</b><p>Account: ${user}<br>Attempt: ${i}<br>Risk: ${a.score}/100</p><button onclick="open_('${a.id}');box.style.display='none'">Investigate</button>`:`Login attempt ${i}…`;
-if(view==="Overview")render();
-if(ok){clearInterval(timer);btn.disabled=false}
-},600)};
+    // report the attempt to the CyberGuard master site
+    fetch(DB + '/events.json', {
+      method: 'POST',
+      body: JSON.stringify({ user: user, success: ok, time: Date.now(), master: MASTER_URL })
+    }).catch(function () {});
+
+    msg.className = ok ? 'ok' : 'err';
+    msg.textContent = ok ? 'Login successful' : 'Invalid username or password';
+    document.getElementById('password').value = '';
+  });
 </script>
-<script>
-const baseAnalyse=analyse;
-analyse=()=>baseAnalyse().map(a=>{const id="CG-"+a.kind+"-"+a.user;return{...a,id,status:db.status[id]||"Open"}});
-alerts=analyse();sel=alerts[0].id;
-
-const SIMPLE={login:"Someone may be guessing this person's password.",data:"This account took far more records than usual.",perm:"This account got admin power without a recorded approval."};
-const oldPage=pages["AI Analysis"];
-pages["AI Analysis"]=()=>`<div class="card" style="margin-bottom:16px"><h2>In simple words</h2>
-<p style="font-size:18px">${SIMPLE[alerts.find(a=>a.id===sel).kind]}</p>
-<p style="margin-top:12px">Was this a real threat?
-<button onclick="record('Verdict: real threat','Saved')">Yes</button>
-<button onclick="record('Verdict: normal activity','Saved')">No</button>
-<button class="go" onclick="report()">Download report</button></p></div>`+oldPage();
-
-function report(){
-const a=alerts.find(x=>x.id===sel);
-const text=["CyberGuard AI report (demo data)",a.title,"Account: "+a.user,
-"Risk: "+a.score+"/100 ("+a.severity+")","Status: "+a.status,SIMPLE[a.kind],
-"","Why:",...a.f.ma<p(f=>f[0]+" +"+f[1]),
-"","Evidence:",...a.ev.map(e=>time(e.ts)+" "+e.detail),
-"","Actions:",...a.actions,
-"","Notes:",...db.notes.filter(n=>n.id===a.id).map(n=>n.text),
-"","An anomaly does not prove an attack."].join("\n");
-const link=document.createElement("a");
-link.href=URL.createObjectURL(new Blob([text]));link.download="CyberGuard-report.txt";link.click()}
-
-const tryBtn=document.createElement("button"),panel=document.createElement("div"),guest="guest"+Date.now()%1000;
-tryBtn.textContent="🔐 Try Login";tryBtn.className="go";
-tryBtn.style.cssText="position:fixed;left:16px;bottom:64px;z-index:20";
-panel.className="card";
-panel.style.cssText="position:fixed;left:16px;bottom:112px;display:none;z-index:25;width:260px";
-panel.innerHTML='<h2>Demo login</h2><p>Correct password: <b>demo123</b></p><input id="pw" type="password" style="width:100%"><p id="msg">Type a wrong password and press Enter</p>';
-document.body.append(tryBtn,panel);
-tryBtn.onclick=()=>panel.style.display=panel.style.display==="none"?"block":"none";
-let tries=0;
-$("#pw").onkeydown=e=>{
-if(e.key!=="Enter")return;
-const ok=e.target.value==="demo123";e.target.value="";tries++;db.base=Date.now();
-events.unshift({ts:db.base,user:guest,type:"Login",outcome:ok?"Success":"Failed",ip:"198.51.100.200",detail:ok?"Demo sign-in":"Demo wrong password",m:{newIp:1}});
-alerts=analyse();const a=alerts.find(x=>x.user===guest);
-$("#msg").textContent=(ok?"Signed in. ":"Wrong password. Attempt "+tries+". ")+(a?"Alert raised: risk "+a.score+" ("+a.severity+")":"");
-render()};
-render();
-</script>
-<script>
-(()=>{
-const open=document.createElement("button"),box=document.createElement("div");
-open.textContent="🛡 Safe Login";
-open.style.cssText="position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100;background:#059669;color:#fff;border:0;border-radius:20px;padding:10px 18px";
-box.style.cssText="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:101;display:none;width:290px;background:#0e1a30;color:#fff;border:2px solid #34d399;border-radius:16px;padding:20px";
-box.innerHTML='<h3>Safe Login</h3><p>Password: <b>HackZ@2026</b></p><input type="password" placeholder="Password"><button>Sign in</button><p></p>';
-document.body.append(open,box);
-const input=box.querySelector("input"),out=box.querySelectorAll("p")[1];
-let fails=0,otp="",wrong=0,locked=0;
-open.onclick=()=>box.style.display=box.style.display==="none"?"block":"none";
-box.querySelector("button").onclick=()=>{
-const v=input.value;input.value="";
-if(Date.now()<locked){out.textContent="⏳ Paused. Try again in 30 seconds.";return}
-if(otp){
- if(v===otp){out.textContent="✅ Genuine user verified. False alarm cleared.";fails=wrong=0;otp="";input.placeholder="Password"}
- else if(++wrong>=3){out.textContent="🚨 Wrong OTP 3 times. Paused for 30 seconds.";locked=Date.now()+30000;fails=3;wrong=0;otp="";input.placeholder="Password"}
- else out.textContent="Wrong OTP. Demo OTP: "+otp;
-}else if(v!=="HackZ@2026"){fails++;out.textContent="Wrong password. Attempt "+fails}
-else if(fails>=3){otp=String(Math.floor(100000+Math.random()*900000));input.placeholder="Enter OTP";out.textContent="Unusual activity. Demo OTP: "+otp}
-else{out.textContent="✅ Signed in.";fails=0}
-};
-})();
-</script>
+</body>
+</html>
